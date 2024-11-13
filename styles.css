@@ -182,57 +182,261 @@ body {
 
 /* Styles de base pour le conteneur d'articles */
 .articles-container {
-    padding: 20px;
-    transition: all 0.3s ease;
+    padding: 24px;
+    background: #f5f5f7;
 }
 
 /* Vue Grille (par défaut) */
 .grid-view {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
+    gap: 24px;
+}
+
+.grid-view .article-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.grid-view .article-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.grid-view .article-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.grid-view .article-content {
+    padding: 16px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.grid-view .article-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+    line-height: 1.4;
+}
+
+.grid-view .article-source {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.grid-view .article-meta {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+    color: #666;
 }
 
 /* Vue Magazine */
+.magazine-view {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
 .magazine-view .article-card {
-    margin-bottom: 30px;
+    margin-bottom: 24px;
     background: white;
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.magazine-view .article-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
 }
 
 .magazine-layout {
     display: grid;
-    grid-template-columns: 1fr 2fr;
-    min-height: 300px;
+    grid-template-columns: 1.5fr 1fr;
+    min-height: 400px;
+    background: white;
+    margin: 0 auto;
+    max-width: 1000px;
+}
+
+.magazine-content {
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+}
+
+.magazine-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.magazine-source {
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.magazine-date {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.magazine-title {
+    font-size: 1.8em;
+    line-height: 1.4;
+    margin: 0;
+    color: #1a1a1a;
+    font-weight: 600;
+}
+
+.magazine-excerpt {
+    font-size: 1.1em;
+    line-height: 1.6;
+    color: #444;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.magazine-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.magazine-tags {
+    display: flex;
+    gap: 8px;
+}
+
+.tag {
+    background: #f0f0f0;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    color: #666;
+}
+
+.magazine-read-more {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.3s ease;
+}
+
+.magazine-read-more:hover {
+    gap: 12px;
+}
+
+.magazine-image {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .magazine-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
+    transition: transform 0.3s ease;
 }
 
-.magazine-content {
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
+.magazine-image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 100%);
 }
 
-.magazine-category {
-    color: var(--primary-color);
-    text-transform: uppercase;
-    font-size: 0.8em;
-    letter-spacing: 1px;
-    margin-bottom: 15px;
+.article-card:hover .magazine-image img {
+    transform: scale(1.05);
+}
+
+/* Responsive design */
+@media (max-width: 968px) {
+    .magazine-layout {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    
+    .magazine-content {
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .magazine-meta {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .magazine-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+}
+
+/* Animation d'entrée */
+.magazine-view .article-card {
+    animation: slideUp 0.6s ease forwards;
+    opacity: 0;
+    transform: translateY(40px);
+}
+
+@keyframes slideUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Délai d'animation pour chaque carte */
+.magazine-view .article-card:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.magazine-view .article-card:nth-child(3) {
+    animation-delay: 0.2s;
 }
 
 /* Vue Timeline */
 .timeline-view {
     max-width: 800px;
     margin: 0 auto;
+    padding: 40px 20px;
     position: relative;
+    background: transparent;
 }
 
 .timeline-view::before {
@@ -242,34 +446,110 @@ body {
     top: 0;
     bottom: 0;
     width: 2px;
-    background: var(--primary-color);
+    background: #e0e0e0;
 }
 
 .timeline-item {
     display: grid;
     grid-template-columns: 120px 1fr;
-    gap: 20px;
-    margin-bottom: 30px;
+    gap: 30px;
+    margin-bottom: 24px;
     position: relative;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 116px;
+    top: 30px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--primary-color);
+    z-index: 1;
 }
 
 .timeline-date {
     text-align: right;
-    padding-right: 20px;
+    padding-right: 30px;
+    padding-top: 24px;
+}
+
+.timeline-date .date {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.timeline-date .time {
+    font-size: 0.9em;
 }
 
 .timeline-content {
     background: white;
-    padding: 20px;
-    border-radius: 8px;
+    padding: 24px;
+    border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin: 20px 0;
+}
+
+.timeline-source {
+    color: var(--primary-color);
+    font-weight: 500;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.timeline-content h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.4em;
+    line-height: 1.4;
+}
+
+.timeline-content img {
+    width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+.timeline-content p {
+    margin: 16px 0;
+    line-height: 1.6;
+    color: #444;
+}
+
+/* Nouveau style pour le lien "Voir plus" */
+.timeline-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+    text-align: right;
+}
+
+.view-more-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+}
+
+.view-more-link:hover {
+    text-decoration: underline;
 }
 
 /* Vue Cards (avec effet flip) */
 .cards-view {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
+    gap: 24px;
     perspective: 1000px;
 }
 
@@ -308,28 +588,98 @@ body {
     justify-content: center;
 }
 
-/* Vue Masonry */
+/* Style Masonry corrigé */
 .masonry-view {
-    columns: 4 300px;
-    column-gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    padding: 24px;
+    background: #f5f5f7;
 }
 
-.masonry-view .article-card {
-    break-inside: avoid;
-    margin-bottom: 20px;
-    border-radius: 8px;
-    overflow: hidden;
+.masonry-item {
     background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.masonry-item img {
-    width: 100%;
-    height: auto;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    height: fit-content;
 }
 
 .masonry-content {
-    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.masonry-header {
+    padding: 16px 16px 12px 16px;
+}
+
+.masonry-source {
+    color: var(--primary-color);
+    font-size: 0.9em;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.masonry-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.masonry-image {
+    width: 100%;
+    position: relative;
+    padding-top: 56.25%; /* Ratio 16:9 */
+    overflow: hidden;
+}
+
+.masonry-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.masonry-description {
+    padding: 16px;
+    color: #666;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.masonry-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #eee;
+}
+
+.read-more {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .masonry-view {
+        columns: 3 300px;
+    }
+}
+
+@media (max-width: 900px) {
+    .masonry-view {
+        columns: 2 300px;
+    }
+}
+
+@media (max-width: 600px) {
+    .masonry-view {
+        columns: 1 300px;
+    }
 }
 
 /* Animations et transitions */
@@ -350,6 +700,23 @@ body {
     
     .masonry-view {
         columns: 2 250px;
+    }
+    
+    .timeline-view {
+        padding: 20px 10px;
+    }
+    
+    .timeline-item {
+        grid-template-columns: 100px 1fr;
+        gap: 20px;
+    }
+    
+    .timeline-view::before {
+        left: 100px;
+    }
+    
+    .timeline-item::before {
+        left: 96px;
     }
 }
 
@@ -431,5 +798,38 @@ body {
 .segment:hover::after {
     opacity: 1;
     visibility: visible;
+}
+
+/* Modifications pour centrer l'image */
+.magazine-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    min-height: 400px;
+    align-items: center;
+}
+
+.magazine-image {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.magazine-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.3s ease;
+}
+
+/* Pour les images plus petites que le conteneur */
+.magazine-image img.small-image {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
 }
  

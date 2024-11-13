@@ -134,37 +134,80 @@ class RSSReader {
     }
 
     magazineViewTemplate(article, feedTitle) {
+        const date = new Date(article.pubDate);
+        const formattedDate = new Intl.DateTimeFormat('fr-FR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).format(date);
+
+        const imageClass = article.thumbnail ? 'magazine-image' : 'magazine-image empty';
+        
         return `
             <div class="magazine-layout">
-                <div class="magazine-image">
-                    ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
-                </div>
                 <div class="magazine-content">
-                    <span class="magazine-category">${feedTitle}</span>
-                    <h2>${article.title}</h2>
-                    <p class="magazine-excerpt">${article.description?.substring(0, 200)}...</p>
+                    <div class="magazine-meta">
+                        <span class="magazine-source">${feedTitle}</span>
+                        <span class="magazine-date">${formattedDate}</span>
+                    </div>
+                    <h2 class="magazine-title">${article.title}</h2>
+                    <div class="magazine-excerpt">
+                        ${article.description || ''}
+                    </div>
                     <div class="magazine-footer">
-                        <span class="magazine-date">${new Date(article.pubDate).toLocaleDateString()}</span>
-                        <a href="${article.link}" target="_blank" class="magazine-read-more">Lire l'article →</a>
+                        <div class="magazine-tags">
+                            <span class="tag">Article</span>
+                            <span class="tag">${feedTitle}</span>
+                        </div>
+                        <a href="${article.link}" target="_blank" class="magazine-read-more">
+                            Lire l'article complet 
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
+                ${article.thumbnail ? `
+                    <div class="${imageClass}">
+                        <img 
+                            src="${article.thumbnail}" 
+                            alt="${article.title}"
+                            onload="this.naturalHeight < 400 ? this.classList.add('small-image') : ''"
+                        >
+                        <div class="magazine-image-overlay"></div>
+                    </div>
+                ` : ''}
             </div>
         `;
     }
 
     timelineViewTemplate(article, feedTitle) {
+        const date = new Date(article.pubDate);
+        const formattedDate = new Intl.DateTimeFormat('fr-FR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).format(date);
+        
+        const formattedTime = new Intl.DateTimeFormat('fr-FR', {
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(date);
+
         return `
             <div class="timeline-item">
                 <div class="timeline-date">
-                    <span class="date">${new Date(article.pubDate).toLocaleDateString()}</span>
-                    <span class="time">${new Date(article.pubDate).toLocaleTimeString()}</span>
+                    <span class="date">${formattedDate}</span>
+                    <span class="time">${formattedTime}</span>
                 </div>
                 <div class="timeline-content">
-                    <div class="timeline-source">${feedTitle}</div>
+                    <span class="timeline-source">${feedTitle}</span>
                     <h3>${article.title}</h3>
                     ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
                     <p>${article.description?.substring(0, 150)}...</p>
-                    <a href="${article.link}" target="_blank" class="timeline-link">Voir plus</a>
+                    <div class="timeline-footer">
+                        <a href="${article.link}" class="view-more-link" target="_blank">
+                            Voir plus
+                        </a>
+                    </div>
                 </div>
             </div>
         `;
@@ -195,12 +238,22 @@ class RSSReader {
     masonryViewTemplate(article, feedTitle) {
         return `
             <div class="masonry-item">
-                ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
                 <div class="masonry-content">
-                    <span class="masonry-source">${feedTitle}</span>
-                    <h3>${article.title}</h3>
-                    <p>${article.description?.substring(0, 100)}...</p>
-                    <a href="${article.link}" target="_blank">Lire plus</a>
+                    <div class="masonry-header">
+                        <span class="masonry-source">${feedTitle}</span>
+                        <h3 class="masonry-title">${article.title}</h3>
+                    </div>
+                    ${article.thumbnail ? `
+                        <div class="masonry-image">
+                            <img src="${article.thumbnail}" alt="${article.title}" onerror="this.style.display='none'">
+                        </div>
+                    ` : ''}
+                    <div class="masonry-description">
+                        ${article.description?.substring(0, 150)}...
+                    </div>
+                    <div class="masonry-footer">
+                        <a href="${article.link}" target="_blank" class="read-more">Lire plus</a>
+                    </div>
                 </div>
             </div>
         `;

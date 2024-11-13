@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
     <div class="app-container">
@@ -36,8 +37,23 @@
                         <input type="text" placeholder="Search in articles">
                     </div>
                     <div class="view-controls">
-                        <button id="filterBtn">Filter</button>
-                        <button id="viewModeBtn">View Mode</button>
+                        <div class="segmented-control">
+                            <button class="segment active" data-view="grid" title="Vue grille">
+                                <i class="fas fa-table-cells"></i>
+                            </button>
+                            <button class="segment" data-view="magazine" title="Vue magazine">
+                                <i class="fas fa-newspaper"></i>
+                            </button>
+                            <button class="segment" data-view="timeline" title="Vue chronologique">
+                                <i class="fas fa-timeline"></i>
+                            </button>
+                            <button class="segment" data-view="cards" title="Vue cartes">
+                                <i class="fas fa-clone"></i>
+                            </button>
+                            <button class="segment" data-view="masonry" title="Vue mosaïque">
+                                <i class="fas fa-table-cells-large"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

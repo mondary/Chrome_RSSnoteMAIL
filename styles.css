@@ -352,4 +352,84 @@ body {
         columns: 2 250px;
     }
 }
+
+/* Segmented Control */
+.segmented-control {
+    display: flex;
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.segment {
+    border: none;
+    background: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.segment:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #333;
+}
+
+.segment.active {
+    background-color: white;
+    color: var(--primary-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.segment i {
+    font-size: 1.2em;
+}
+
+/* Animation de transition */
+.segment.active i {
+    animation: scaleIn 0.2s ease;
+}
+
+@keyframes scaleIn {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Style au survol */
+.segment:hover i {
+    transform: scale(1.1);
+}
+
+/* Tooltip personnalisé */
+.segment {
+    position: relative;
+}
+
+.segment::after {
+    content: attr(title);
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.segment:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
  

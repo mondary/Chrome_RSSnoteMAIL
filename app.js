@@ -66,8 +66,10 @@ class RSSReader {
             });
         }
 
-        document.getElementById('viewModeBtn').addEventListener('click', () => {
-            this.cycleViewMode();
+        document.querySelectorAll('.segment').forEach(button => {
+            button.addEventListener('click', (e) => {
+                this.changeViewMode(e.currentTarget.dataset.view);
+            });
         });
     }
 
@@ -295,18 +297,22 @@ class RSSReader {
         this.renderArticles();
     }
 
-    cycleViewMode() {
-        const views = ['grid', 'magazine', 'timeline', 'cards', 'masonry'];
-        const currentIndex = views.indexOf(this.currentView);
-        this.currentView = views[(currentIndex + 1) % views.length];
+    changeViewMode(viewMode) {
+        this.currentView = viewMode;
         
-        // Mettre à jour le texte du bouton
-        const viewBtn = document.getElementById('viewModeBtn');
-        viewBtn.textContent = `Vue ${this.currentView}`;
+        // Mettre à jour les classes actives
+        document.querySelectorAll('.segment').forEach(button => {
+            button.classList.toggle('active', button.dataset.view === viewMode);
+        });
         
-        // Mettre à jour la classe du conteneur
+        // Mettre à jour la vue
         const container = document.getElementById('articlesContainer');
-        container.className = `articles-container ${this.currentView}-view`;
+        container.className = `articles-container ${viewMode}-view`;
+        
+        // Ajouter une animation de transition
+        container.style.animation = 'none';
+        container.offsetHeight; // Force reflow
+        container.style.animation = null;
         
         this.renderArticles();
     }

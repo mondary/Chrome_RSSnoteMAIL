@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar gauche -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Feeds</h2>
+                <button id="addFeedBtn">+</button>
+            </div>
+            
+            <!-- Liste des flux -->
+            <div class="feeds-list">
+                <div class="feed-category">
+                    <h3>Newsfeed</h3>
+                    <div id="feedsList"></div>
+                </div>
+            </div>
+            
+            <!-- Boutons du bas -->
+            <div class="sidebar-footer">
+                <button id="settingsBtn">Settings</button>
+            </div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="main-content">
+            <div class="content-header">
+                <h1>Newsfeed</h1>
+                <div class="toolbar">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search in articles">
+                    </div>
+                    <div class="view-controls">
+                        <button id="filterBtn">Filter</button>
+                        <button id="viewModeBtn">View Mode</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grille d'articles -->
+            <div class="articles-grid" id="articlesContainer">
+                <!-- Les articles seront injectés ici -->
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html> 

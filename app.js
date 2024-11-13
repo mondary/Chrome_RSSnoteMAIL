@@ -2,6 +2,7 @@ class RSSReader {
     constructor() {
         this.feeds = [];
         this.currentFeed = null;
+        this.currentView = 'grid'; // ['grid', 'magazine', 'timeline', 'cards', 'masonry']
         this.init();
     }
 
@@ -64,6 +65,10 @@ class RSSReader {
                 this.filterArticles(e.target.value);
             });
         }
+
+        document.getElementById('viewModeBtn').addEventListener('click', () => {
+            this.cycleViewMode();
+        });
     }
 
     async renderArticles() {
@@ -91,7 +96,28 @@ class RSSReader {
         const div = document.createElement('div');
         div.className = 'article-card';
         
-        div.innerHTML = `
+        switch(this.currentView) {
+            case 'magazine':
+                div.innerHTML = this.magazineViewTemplate(article, feedTitle);
+                break;
+            case 'timeline':
+                div.innerHTML = this.timelineViewTemplate(article, feedTitle);
+                break;
+            case 'cards':
+                div.innerHTML = this.cardsViewTemplate(article, feedTitle);
+                break;
+            case 'masonry':
+                div.innerHTML = this.masonryViewTemplate(article, feedTitle);
+                break;
+            default: // grid
+                div.innerHTML = this.gridViewTemplate(article, feedTitle);
+        }
+        
+        return div;
+    }
+
+    gridViewTemplate(article, feedTitle) {
+        return `
             ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
             <div class="article-content">
                 <div class="article-source">${feedTitle}</div>
@@ -103,7 +129,79 @@ class RSSReader {
                 </div>
             </div>
         `;
-        return div;
+    }
+
+    magazineViewTemplate(article, feedTitle) {
+        return `
+            <div class="magazine-layout">
+                <div class="magazine-image">
+                    ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
+                </div>
+                <div class="magazine-content">
+                    <span class="magazine-category">${feedTitle}</span>
+                    <h2>${article.title}</h2>
+                    <p class="magazine-excerpt">${article.description?.substring(0, 200)}...</p>
+                    <div class="magazine-footer">
+                        <span class="magazine-date">${new Date(article.pubDate).toLocaleDateString()}</span>
+                        <a href="${article.link}" target="_blank" class="magazine-read-more">Lire l'article →</a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    timelineViewTemplate(article, feedTitle) {
+        return `
+            <div class="timeline-item">
+                <div class="timeline-date">
+                    <span class="date">${new Date(article.pubDate).toLocaleDateString()}</span>
+                    <span class="time">${new Date(article.pubDate).toLocaleTimeString()}</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-source">${feedTitle}</div>
+                    <h3>${article.title}</h3>
+                    ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
+                    <p>${article.description?.substring(0, 150)}...</p>
+                    <a href="${article.link}" target="_blank" class="timeline-link">Voir plus</a>
+                </div>
+            </div>
+        `;
+    }
+
+    cardsViewTemplate(article, feedTitle) {
+        return `
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    ${article.thumbnail 
+                        ? `<img src="${article.thumbnail}" alt="${article.title}">`
+                        : `<div class="no-image"><h3>${article.title}</h3></div>`
+                    }
+                    <div class="card-overlay">
+                        <span class="card-source">${feedTitle}</span>
+                        <h3>${article.title}</h3>
+                    </div>
+                </div>
+                <div class="flip-card-back">
+                    <h3>${article.title}</h3>
+                    <p>${article.description?.substring(0, 200)}...</p>
+                    <a href="${article.link}" target="_blank" class="card-link">Lire l'article</a>
+                </div>
+            </div>
+        `;
+    }
+
+    masonryViewTemplate(article, feedTitle) {
+        return `
+            <div class="masonry-item">
+                ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
+                <div class="masonry-content">
+                    <span class="masonry-source">${feedTitle}</span>
+                    <h3>${article.title}</h3>
+                    <p>${article.description?.substring(0, 100)}...</p>
+                    <a href="${article.link}" target="_blank">Lire plus</a>
+                </div>
+            </div>
+        `;
     }
 
     renderFeeds() {
@@ -194,6 +292,22 @@ class RSSReader {
                 (item.dataset.feed === this.currentFeed));
         });
 
+        this.renderArticles();
+    }
+
+    cycleViewMode() {
+        const views = ['grid', 'magazine', 'timeline', 'cards', 'masonry'];
+        const currentIndex = views.indexOf(this.currentView);
+        this.currentView = views[(currentIndex + 1) % views.length];
+        
+        // Mettre à jour le texte du bouton
+        const viewBtn = document.getElementById('viewModeBtn');
+        viewBtn.textContent = `Vue ${this.currentView}`;
+        
+        // Mettre à jour la classe du conteneur
+        const container = document.getElementById('articlesContainer');
+        container.className = `articles-container ${this.currentView}-view`;
+        
         this.renderArticles();
     }
 }

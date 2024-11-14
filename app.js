@@ -58,6 +58,14 @@ class RSSReader {
                 }
             });
         }
+
+        // Gestionnaire pour le champ de recherche
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                this.filterArticles(e.target.value);
+            });
+        }
     }
 
     async loadFeeds() {
@@ -149,12 +157,12 @@ class RSSReader {
         this.renderArticles();
     }
 
-    renderArticles() {
+    renderArticles(articles = this.articles) {
         const container = document.querySelector('.content-container');
         if (!container) return;
 
         container.className = `content-container ${this.currentView}`;
-        container.innerHTML = this.articles.map(article => this.articleTemplate(article)).join('');
+        container.innerHTML = articles.map(article => this.articleTemplate(article)).join('');
     }
 
     renderFeedsList() {
@@ -222,6 +230,16 @@ class RSSReader {
         if (diffMinutes < 60) return `${diffMinutes}m`;
         if (diffMinutes < 1440) return `${Math.floor(diffMinutes/60)}h`;
         return `${Math.floor(diffMinutes/1440)}j`;
+    }
+
+    filterArticles(query) {
+        const filteredArticles = this.articles.filter(article => {
+            const titleMatch = article.title.toLowerCase().includes(query.toLowerCase());
+            const descriptionMatch = article.description.toLowerCase().includes(query.toLowerCase());
+            return titleMatch || descriptionMatch; // Filtre par titre ou description
+        });
+
+        this.renderArticles(filteredArticles); // Rendre les articles filtrés
     }
 }
 

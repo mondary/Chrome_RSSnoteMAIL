@@ -103,90 +103,185 @@ body {
 
 /* Conteneur des articles */
 .content-container {
-    padding: 24px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
-/* Styles des différentes vues */
-.grid-view {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 24px;
-}
-
-.list-view .article-card {
-    margin-bottom: 24px;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-/* Style des cartes d'articles */
+/* Carte d'article de base */
 .article-card {
     background: white;
-    border-radius: 12px;
-    overflow: hidden;
+    border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
 }
 
+.article-card:hover {
+    transform: translateY(-2px);
+}
+
+/* En-tête de l'article */
 .article-header {
-    padding: 16px;
+    padding: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
+    border-bottom: 1px solid #f0f0f0;
 }
 
-.source-icon {
+.feed-icon {
     width: 16px;
     height: 16px;
 }
 
-.article-source {
+.feed-name {
     font-size: 14px;
-    color: #1a73e8;
+    color: #666;
 }
 
+.article-date {
+    font-size: 12px;
+    color: #999;
+    margin-left: auto;
+}
+
+/* Image de l'article */
 .article-image img {
     width: 100%;
     height: 200px;
     object-fit: cover;
 }
 
+/* Contenu de l'article */
 .article-content {
     padding: 16px;
 }
 
 .article-title {
-    font-size: 16px;
-    font-weight: 600;
     margin: 0 0 8px 0;
+    font-size: 16px;
+    line-height: 1.4;
 }
 
 .article-title a {
-    color: #0c0c0d;
+    color: #333;
     text-decoration: none;
+}
+
+.article-title a:hover {
+    color: #0066cc;
 }
 
 .article-description {
     font-size: 14px;
-    color: #5b5b66;
-    line-height: 1.4;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
 }
 
-.article-footer {
-    padding: 12px 16px;
-    border-top: 1px solid #ededf0;
+/* Vue Grille */
+.grid .article-card {
+    margin-bottom: 20px;
 }
 
-.article-time {
-    font-size: 13px;
-    color: #5b5b66;
+@media (min-width: 640px) {
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Vue Liste */
+.list .article-card {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    margin-bottom: 20px;
+}
+
+.list .article-image img {
+    height: 100%;
+}
+
+/* Vue Magazine */
+.magazine .article-card:first-child {
+    margin-bottom: 30px;
+}
+
+.magazine .article-card:not(:first-child) {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    margin-bottom: 20px;
+}
+
+/* Vue Timeline */
+.timeline {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.timeline .article-card {
+    margin-bottom: 30px;
+    border-left: 4px solid #0066cc;
+}
+
+/* Vue Masonry */
+@media (min-width: 640px) {
+    .masonry {
+        columns: 3;
+        column-gap: 20px;
+    }
+
+    .masonry .article-card {
+        break-inside: avoid;
+        margin-bottom: 20px;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .magazine-view {
+        grid-template-columns: 1fr;
+    }
+
+    .magazine-view .article-card:first-child {
+        grid-template-columns: 1fr;
+    }
+
+    .timeline-view::before {
+        left: 24px;
+    }
+
+    .timeline-view .article-card {
+        width: calc(100% - 48px);
+        margin-left: 48px !important;
+    }
+
+    .timeline-view .article-card::before {
+        left: -36px !important;
+    }
+
+    .masonry-view {
+        columns: 2 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .list-view .article-card {
+        grid-template-columns: 1fr;
+    }
+
+    .masonry-view {
+        columns: 1;
+    }
 }
 
 /* Panneau latéral */
 .side-panel {
     position: fixed;
     top: 0;
-    right: -400px; /* Caché par défaut */
+    right: -400px;
     width: 400px;
     height: 100vh;
     background: white;
@@ -201,56 +296,56 @@ body {
     right: 0;
 }
 
-/* En-tête du panneau */
-.panel-header {
-    padding: 16px;
-    border-bottom: 1px solid #ededf0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.panel-title {
-    font-size: 18px;
-    font-weight: 500;
-    color: #0c0c0d;
-}
-
 .close-panel {
+    position: absolute;
+    top: 16px;
+    right: 16px;
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: 24px;
     cursor: pointer;
-    color: #5b5b66;
-    padding: 8px;
+    color: #666;
+    padding: 4px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
 }
 
-/* Section d'ajout de flux */
-.add-feed-section {
-    padding: 16px;
-    border-bottom: 1px solid #ededf0;
+.close-panel:hover {
+    background: #f0f0f0;
 }
 
+/* Formulaire d'ajout de flux */
 .add-feed-form {
+    padding: 16px;
+    border-bottom: 1px solid #f0f0f0;
     display: flex;
     gap: 8px;
 }
 
 .add-feed-input {
-    flex-grow: 1;
+    flex: 1;
     padding: 8px 12px;
-    border: 1px solid #ededf0;
+    border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 14px;
 }
 
 .add-feed-button {
     padding: 8px 16px;
-    background: #2ea44f;
+    background: #0066cc;
     color: white;
     border: none;
     border-radius: 4px;
     cursor: pointer;
+    font-size: 14px;
+}
+
+.add-feed-button:hover {
+    background: #0052a3;
 }
 
 /* Liste des flux */

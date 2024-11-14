@@ -110,11 +110,13 @@ body {
 
 /* Carte d'article de base */
 .article-card {
+    display: flex;
+    flex-direction: column;
+    height: 400px;
     background: white;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     overflow: hidden;
-    transition: transform 0.2s;
 }
 
 .article-card:hover {
@@ -147,21 +149,42 @@ body {
 }
 
 /* Image de l'article */
-.article-image img {
+.article-image {
     width: 100%;
     height: 200px;
+    position: relative;
+    overflow: hidden;
+}
+
+.article-image img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 /* Contenu de l'article */
 .article-content {
+    flex: 1;
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .article-title {
-    margin: 0 0 8px 0;
+    padding: 16px;
     font-size: 16px;
+    font-weight: 600;
+    margin: 0;
     line-height: 1.4;
+    flex-grow: 1;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    text-overflow: ellipsis;
+    white-space: normal;
 }
 
 .article-title a {
@@ -178,6 +201,11 @@ body {
     color: #666;
     line-height: 1.5;
     margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 
 /* Vue Grille */
@@ -555,5 +583,23 @@ body {
     background: #0060df;
     color: white;
     border: none;
+}
+ 
+    background: #0060df;
+    color: white;
+    border: none;
+}
+ 
+}
+ 
+.save-edit {
+    background: #0060df;
+    color: white;
+    border: none;
+}
+ 
+}
+ 
+ 
 }
  

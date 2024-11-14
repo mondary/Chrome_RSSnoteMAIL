@@ -205,17 +205,12 @@ class RSSReader {
                     <span class="feed-name">${article.feedTitle}</span>
                     <span class="article-date">${this.getTimeAgo(new Date(article.pubDate))}</span>
                 </div>
-                ${article.thumbnail ? `
-                    <div class="article-image">
-                        <img src="${article.thumbnail}" alt="">
-                    </div>
-                ` : ''}
-                <div class="article-content">
-                    <h2 class="article-title">
-                        <a href="${article.link}" target="_blank">${article.title}</a>
-                    </h2>
-                    <p class="article-description">${article.description?.substring(0, 150)}...</p>
+                <div class="article-image">
+                    ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
                 </div>
+                <h2 class="article-title">
+                    <a href="${article.link}" target="_blank">${article.title}</a>
+                </h2>
             </article>
         `;
     }

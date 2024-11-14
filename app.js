@@ -1,377 +1,391 @@
 class RSSReader {
     constructor() {
+        console.log('RSSReader initialized');
         this.feeds = [];
-        this.currentFeed = null;
-        this.currentView = 'grid'; // ['grid', 'magazine', 'timeline', 'cards', 'masonry']
+        this.articles = [];
+        this.currentView = 'grid';
         this.init();
     }
 
     async init() {
+        console.log('Initializing RSSReader');
         await this.loadFeeds();
+        console.log('Feeds loaded:', this.feeds);
         this.setupEventListeners();
-        this.renderFeeds();
+        await this.fetchAllArticles();
         this.renderArticles();
     }
 
-    async loadFeeds() {
-        const saved = await chrome.storage.local.get('feeds');
-        this.feeds = saved.feeds || [
-            {
-                title: "The Economist: Science",
-                url: "https://www.economist.com/science-and-technology/rss.xml",
-                icon: "🔬"
+    async fetchAllArticles() {
+        console.log('Fetching all articles');
+        this.articles = [];
+        for (const feed of this.feeds) {
+            try {
+                const response = await fetch(feed.url);
+                const text = await response.text();
+                const parser = new DOMParser();
+                const xml = parser.parseFromString(text, 'text/xml');
+                const items = xml.querySelectorAll('item');
+                
+                items.forEach(item => {
+                    this.articles.push({
+                        title: item.querySelector('title')?.textContent || '',
+                        description: item.querySelector('description')?.textContent || '',
+                        link: item.querySelector('link')?.textContent || '',
+                        pubDate: item.querySelector('pubDate')?.textContent || '',
+                        feedTitle: feed.title,
+                        thumbnail: this.extractThumbnail(item)
+                    });
+                });
+            } catch (error) {
+                console.error(`Erreur lors de la récupération du flux ${feed.url}:`, error);
             }
-        ];
+        }
+        
+        // Trier les articles par date
+        this.articles.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+        console.log('Articles fetched:', this.articles.length);
     }
 
-    async addFeed(url) {
+    setupFeedActions() {
+        console.log('Setting up feed actions');
+        // Éditer un flux
+        document.querySelectorAll('.feed-action-button.edit').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const feedItem = e.target.closest('.feed-item');
+                const url = feedItem.dataset.url;
+                const feed = this.feeds.find(f => f.url === url);
+                this.showEditModal(feed);
+            });
+        });
+
+        // Supprimer un flux
+        document.querySelectorAll('.feed-action-button.delete').forEach(button => {
+            button.addEventListener('click', async (e) => {
+                const feedItem = e.target.closest('.feed-item');
+                const url = feedItem.dataset.url;
+                
+                if (confirm('Voulez-vous vraiment supprimer ce flux ?')) {
+                    await this.deleteFeed(url);
+                    this.renderFeedsList();
+                }
+            });
+        });
+    }
+
+    extractThumbnail(item) {
+        // Essayer de trouver une image dans l'enclosure
+        const enclosure = item.querySelector('enclosure[type^="image"]');
+        if (enclosure?.getAttribute('url')) {
+            return enclosure.getAttribute('url');
+        }
+
+        // Essayer de trouver une image dans la description
+        const description = item.querySelector('description')?.textContent || '';
+        const imgMatch = description.match(/<img[^>]+src="([^">]+)"/);
+        return imgMatch ? imgMatch[1] : null;
+    }
+
+    renderArticles() {
+        console.log('Rendering articles');
+        const container = document.querySelector('.content-container');
+        if (!container) return;
+
+        container.innerHTML = `
+            <div class="${this.currentView}-view">
+                ${this.articles.map(article => this.articleTemplate(article)).join('')}
+            </div>
+        `;
+    }
+
+    articleTemplate(article) {
+        return `
+            <div class="article-card">
+                <div class="article-header">
+                    <img src="${this.getFavicon(article.feedTitle)}" class="source-icon" alt="">
+                    <span class="article-source">${article.feedTitle}</span>
+                </div>
+                ${article.thumbnail ? `
+                    <div class="article-image">
+                        <img src="${article.thumbnail}" alt="${article.title}">
+                    </div>
+                ` : ''}
+                <div class="article-content">
+                    <h2 class="article-title">
+                        <a href="${article.link}" target="_blank">${article.title}</a>
+                    </h2>
+                    <p class="article-description">${article.description?.substring(0, 150)}...</p>
+                </div>
+                <div class="article-footer">
+                    <span class="article-time">${this.getTimeAgo(new Date(article.pubDate))}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    getTimeAgo(date) {
+        const now = new Date();
+        const diffMinutes = Math.floor((now - date) / (1000 * 60));
+        
+        if (diffMinutes < 60) return `${diffMinutes}m`;
+        if (diffMinutes < 1440) return `${Math.floor(diffMinutes/60)}h`;
+        return `${Math.floor(diffMinutes/1440)}j`;
+    }
+
+    async deleteFeed(url) {
         try {
-            const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`;
-            const response = await fetch(proxyUrl);
-            const data = await response.json();
-
-            if (data.status === 'ok') {
-                const newFeed = {
-                    title: data.feed.title,
-                    url: url,
-                    icon: "📰",
-                    items: data.items
-                };
-
-                this.feeds.push(newFeed);
-                await chrome.storage.local.set({ feeds: this.feeds });
-                this.renderFeeds();
-                this.renderArticles();
-                return true;
-            } else {
-                alert('Flux RSS invalide ou inaccessible');
-                return false;
-            }
+            this.feeds = this.feeds.filter(f => f.url !== url);
+            await this.saveFeeds();
+            await this.fetchAllArticles();
+            this.renderArticles();
+            return true;
         } catch (error) {
-            console.error('Erreur lors de l\'ajout du flux:', error);
-            alert('Erreur lors de l\'ajout du flux RSS');
-            return false;
+            console.error('Erreur lors de la suppression du flux :', error);
+            throw new Error('Impossible de supprimer le flux');
         }
     }
 
     setupEventListeners() {
-        document.getElementById('addFeedBtn').addEventListener('click', () => {
-            this.showAddFeedDialog();
+        console.log('Setting up event listeners');
+        
+        // Gestionnaire du bouton de gestion des flux
+        const manageButton = document.querySelector('.manage-feeds');
+        if (manageButton) {
+            console.log('Manage feeds button found');
+            manageButton.addEventListener('click', () => {
+                console.log('Manage feeds clicked');
+                this.toggleSidePanel();
+            });
+        }
+
+        // Gestionnaire des boutons de vue
+        const viewButtons = document.querySelectorAll('.view-button');
+        console.log('View buttons found:', viewButtons.length);
+        
+        viewButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                console.log('View button clicked:', e.currentTarget.dataset.view);
+                this.switchView(e.currentTarget.dataset.view);
+            });
         });
 
-        const searchInput = document.querySelector('.search-bar input');
+        // Gestionnaire de recherche
+        const searchInput = document.querySelector('.search-input');
         if (searchInput) {
+            console.log('Search input found');
             searchInput.addEventListener('input', (e) => {
+                console.log('Search input changed:', e.target.value);
                 this.filterArticles(e.target.value);
             });
         }
-
-        document.querySelectorAll('.segment').forEach(button => {
-            button.addEventListener('click', (e) => {
-                this.changeViewMode(e.currentTarget.dataset.view);
-            });
-        });
     }
 
-    async renderArticles() {
-        const container = document.getElementById('articlesContainer');
-        container.innerHTML = '';
-
-        for (const feed of this.feeds) {
-            if (this.currentFeed && this.currentFeed !== feed.url) {
-                continue;
-            }
-
-            try {
-                const articles = await this.fetchArticles(feed.url);
-                articles.forEach(article => {
-                    const articleElement = this.createArticleElement(article, feed.title);
-                    container.appendChild(articleElement);
-                });
-            } catch (error) {
-                console.error(`Erreur lors du chargement des articles pour ${feed.url}:`, error);
+    toggleSidePanel() {
+        console.log('Toggling side panel');
+        const panel = document.querySelector('.side-panel');
+        if (panel) {
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) {
+                this.renderFeedsList();
             }
         }
     }
 
-    createArticleElement(article, feedTitle) {
-        const div = document.createElement('div');
-        div.className = 'article-card';
-        
-        switch(this.currentView) {
-            case 'magazine':
-                div.innerHTML = this.magazineViewTemplate(article, feedTitle);
-                break;
-            case 'timeline':
-                div.innerHTML = this.timelineViewTemplate(article, feedTitle);
-                break;
-            case 'cards':
-                div.innerHTML = this.cardsViewTemplate(article, feedTitle);
-                break;
-            case 'masonry':
-                div.innerHTML = this.masonryViewTemplate(article, feedTitle);
-                break;
-            default: // grid
-                div.innerHTML = this.gridViewTemplate(article, feedTitle);
+    switchView(viewType) {
+        console.log('Switching to view:', viewType);
+        // Mettre à jour les boutons
+        document.querySelectorAll('.view-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-view="${viewType}"]`)?.classList.add('active');
+
+        // Mettre à jour la vue
+        this.currentView = viewType;
+        this.renderArticles();
+    }
+
+    async loadFeeds() {
+        try {
+            const data = await chrome.storage.local.get('feeds');
+            this.feeds = data.feeds || [];
+            console.log('Feeds loaded:', this.feeds);
+        } catch (error) {
+            console.error('Error loading feeds:', error);
+            this.feeds = [];
         }
-        
-        return div;
     }
 
-    gridViewTemplate(article, feedTitle) {
-        return `
-            ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
-            <div class="article-content">
-                <div class="article-source">${feedTitle}</div>
-                <h3>${article.title}</h3>
-                <p>${article.description?.substring(0, 150)}...</p>
-                <div class="article-meta">
-                    <span>${new Date(article.pubDate).toLocaleDateString()}</span>
-                    <a href="${article.link}" target="_blank">Lire plus</a>
+    renderFeedsList() {
+        console.log('Rendering feeds list');
+        const feedsList = document.querySelector('.feeds-list');
+        if (!feedsList) return;
+
+        feedsList.innerHTML = this.feeds.map(feed => `
+            <div class="feed-item" data-url="${feed.url}">
+                <div class="feed-info">
+                    <img src="${this.getFavicon(feed.url)}" class="feed-favicon" alt="">
+                    <div class="feed-details">
+                        <div class="feed-title">${feed.title}</div>
+                        <div class="feed-url">${feed.url}</div>
+                    </div>
+                </div>
+                <div class="feed-actions">
+                    <button class="feed-action-button edit" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="feed-action-button delete" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </button>
                 </div>
             </div>
-        `;
+        `).join('');
+
+        this.setupFeedActions();
     }
 
-    magazineViewTemplate(article, feedTitle) {
-        const date = new Date(article.pubDate);
-        const formattedDate = new Intl.DateTimeFormat('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        }).format(date);
-
-        const imageClass = article.thumbnail ? 'magazine-image' : 'magazine-image empty';
-        
-        return `
-            <div class="magazine-layout">
-                <div class="magazine-content">
-                    <div class="magazine-meta">
-                        <span class="magazine-source">${feedTitle}</span>
-                        <span class="magazine-date">${formattedDate}</span>
-                    </div>
-                    <h2 class="magazine-title">${article.title}</h2>
-                    <div class="magazine-excerpt">
-                        ${article.description || ''}
-                    </div>
-                    <div class="magazine-footer">
-                        <div class="magazine-tags">
-                            <span class="tag">Article</span>
-                            <span class="tag">${feedTitle}</span>
-                        </div>
-                        <a href="${article.link}" target="_blank" class="magazine-read-more">
-                            Lire l'article complet 
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-                ${article.thumbnail ? `
-                    <div class="${imageClass}">
-                        <img 
-                            src="${article.thumbnail}" 
-                            alt="${article.title}"
-                            onload="this.naturalHeight < 400 ? this.classList.add('small-image') : ''"
-                        >
-                        <div class="magazine-image-overlay"></div>
-                    </div>
-                ` : ''}
-            </div>
-        `;
+    async saveFeeds() {
+        try {
+            await chrome.storage.local.set({ feeds: this.feeds });
+        } catch (error) {
+            console.error('Erreur lors de la sauvegarde des flux :', error);
+            throw new Error('Impossible de sauvegarder les modifications');
+        }
     }
 
-    timelineViewTemplate(article, feedTitle) {
-        const date = new Date(article.pubDate);
-        const formattedDate = new Intl.DateTimeFormat('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        }).format(date);
-        
-        const formattedTime = new Intl.DateTimeFormat('fr-FR', {
-            hour: '2-digit',
-            minute: '2-digit'
-        }).format(date);
+    async addFeed(url, title = '') {
+        try {
+            const response = await fetch(url);
+            const text = await response.text();
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(text, 'text/xml');
+            
+            if (!xml.querySelector('rss')) {
+                throw new Error('URL invalide : ce n\'est pas un flux RSS valide');
+            }
 
-        return `
-            <div class="timeline-item">
-                <div class="timeline-date">
-                    <span class="date">${formattedDate}</span>
-                    <span class="time">${formattedTime}</span>
-                </div>
-                <div class="timeline-content">
-                    <span class="timeline-source">${feedTitle}</span>
-                    <h3>${article.title}</h3>
-                    ${article.thumbnail ? `<img src="${article.thumbnail}" alt="${article.title}">` : ''}
-                    <p>${article.description?.substring(0, 150)}...</p>
-                    <div class="timeline-footer">
-                        <a href="${article.link}" class="view-more-link" target="_blank">
-                            Voir plus
-                        </a>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    cardsViewTemplate(article, feedTitle) {
-        return `
-            <div class="flip-card-inner">
-                <div class="flip-card-front">
-                    ${article.thumbnail 
-                        ? `<img src="${article.thumbnail}" alt="${article.title}">`
-                        : `<div class="no-image"><h3>${article.title}</h3></div>`
-                    }
-                    <div class="card-overlay">
-                        <span class="card-source">${feedTitle}</span>
-                        <h3>${article.title}</h3>
-                    </div>
-                </div>
-                <div class="flip-card-back">
-                    <h3>${article.title}</h3>
-                    <p>${article.description?.substring(0, 200)}...</p>
-                    <a href="${article.link}" target="_blank" class="card-link">Lire l'article</a>
-                </div>
-            </div>
-        `;
-    }
-
-    masonryViewTemplate(article, feedTitle) {
-        return `
-            <div class="masonry-item">
-                <div class="masonry-content">
-                    <div class="masonry-header">
-                        <span class="masonry-source">${feedTitle}</span>
-                        <h3 class="masonry-title">${article.title}</h3>
-                    </div>
-                    ${article.thumbnail ? `
-                        <div class="masonry-image">
-                            <img src="${article.thumbnail}" alt="${article.title}" onerror="this.style.display='none'">
-                        </div>
-                    ` : ''}
-                    <div class="masonry-description">
-                        ${article.description?.substring(0, 150)}...
-                    </div>
-                    <div class="masonry-footer">
-                        <a href="${article.link}" target="_blank" class="read-more">Lire plus</a>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    renderFeeds() {
-        const feedsList = document.getElementById('feedsList');
-        
-        feedsList.innerHTML = `
-            <div class="feed-item ${!this.currentFeed ? 'active' : ''}" data-feed="all">
-                <span class="feed-icon">📰</span>
-                <span class="feed-title">Tous mes feeds</span>
-            </div>
-            ${this.feeds.map(feed => `
-                <div class="feed-item ${this.currentFeed === feed.url ? 'active' : ''}" data-feed="${feed.url}">
-                    <span class="feed-icon">${feed.icon}</span>
-                    <span class="feed-title">${feed.title}</span>
-                    <button class="delete-feed" data-url="${feed.url}">×</button>
-                </div>
-            `).join('')}
-        `;
-
-        document.querySelectorAll('.feed-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const feedUrl = item.dataset.feed;
-                this.selectFeed(feedUrl);
+            const feedTitle = title || xml.querySelector('channel > title')?.textContent || 'Flux sans titre';
+            
+            this.feeds.push({ 
+                url, 
+                title: feedTitle,
+                favicon: this.getFavicon(url)
             });
-        });
 
-        document.querySelectorAll('.delete-feed').forEach(button => {
-            button.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.deleteFeed(button.dataset.url);
-            });
-        });
+            await this.saveFeeds();
+            await this.fetchAllArticles();
+            this.renderArticles();
+            
+            return true;
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout du flux :', error);
+            throw new Error('Impossible de charger le flux RSS');
+        }
+    }
+
+    async updateFeed(oldUrl, newTitle, newUrl) {
+        try {
+            // Valider le nouveau flux si l'URL a changé
+            if (oldUrl !== newUrl) {
+                await this.validateFeed(newUrl);
+            }
+
+            // Mettre à jour le flux
+            const index = this.feeds.findIndex(f => f.url === oldUrl);
+            if (index !== -1) {
+                this.feeds[index] = {
+                    url: newUrl,
+                    title: newTitle,
+                    favicon: this.getFavicon(newUrl)
+                };
+
+                await this.saveFeeds();
+                await this.fetchAllArticles();
+                this.renderArticles();
+                return true;
+            }
+            throw new Error('Flux non trouvé');
+        } catch (error) {
+            console.error('Erreur lors de la mise à jour du flux :', error);
+            throw error;
+        }
     }
 
     async deleteFeed(url) {
-        if (confirm('Voulez-vous vraiment supprimer ce flux ?')) {
-            this.feeds = this.feeds.filter(feed => feed.url !== url);
-            await chrome.storage.local.set({ feeds: this.feeds });
-            this.renderFeeds();
+        try {
+            this.feeds = this.feeds.filter(f => f.url !== url);
+            await this.saveFeeds();
+            await this.fetchAllArticles();
             this.renderArticles();
+            return true;
+        } catch (error) {
+            console.error('Erreur lors de la suppression du flux :', error);
+            throw new Error('Impossible de supprimer le flux');
         }
     }
 
-    filterArticles(searchTerm) {
-        const articles = document.querySelectorAll('.article-card');
-        searchTerm = searchTerm.toLowerCase();
+    getFavicon(url) {
+        try {
+            const domain = new URL(url).hostname;
+            return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+        } catch {
+            return 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23DDD" width="100" height="100"/></svg>';
+        }
+    }
 
-        articles.forEach(article => {
-            const title = article.querySelector('h3').textContent.toLowerCase();
-            const description = article.querySelector('p').textContent.toLowerCase();
-            
-            if (title.includes(searchTerm) || description.includes(searchTerm)) {
-                article.style.display = '';
-            } else {
-                article.style.display = 'none';
+    showEditModal(feed) {
+        const modal = document.createElement('div');
+        modal.className = 'edit-feed-modal';
+        modal.innerHTML = `
+            <div class="edit-feed-content">
+                <div class="edit-feed-header">
+                    <h3>Modifier le flux RSS</h3>
+                    <button class="close-edit-modal">&times;</button>
+                </div>
+                <form class="edit-feed-form">
+                    <div class="form-group">
+                        <label for="editFeedTitle">Titre</label>
+                        <input type="text" id="editFeedTitle" value="${feed.title}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editFeedUrl">URL</label>
+                        <input type="url" id="editFeedUrl" value="${feed.url}" required>
+                    </div>
+                    <div class="edit-feed-actions">
+                        <button type="button" class="cancel-edit">Annuler</button>
+                        <button type="submit" class="save-edit">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const form = modal.querySelector('.edit-feed-form');
+        const closeBtn = modal.querySelector('.close-edit-modal');
+        const cancelBtn = modal.querySelector('.cancel-edit');
+
+        const closeModal = () => modal.remove();
+
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newTitle = document.getElementById('editFeedTitle').value;
+            const newUrl = document.getElementById('editFeedUrl').value;
+
+            try {
+                await this.updateFeed(feed.url, newTitle, newUrl);
+                closeModal();
+            } catch (error) {
+                alert('Erreur lors de la modification du flux : ' + error.message);
             }
         });
     }
-
-    showAddFeedDialog() {
-        const url = prompt('Entrez l\'URL du flux RSS:');
-        if (url) {
-            this.addFeed(url);
-        }
-    }
-
-    async fetchArticles(feedUrl) {
-        try {
-            const response = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`);
-            const data = await response.json();
-            return data.items || [];
-        } catch (error) {
-            console.error('Erreur lors de la récupération des articles:', error);
-            return [];
-        }
-    }
-
-    selectFeed(feedUrl) {
-        if (feedUrl === 'all' || feedUrl === this.currentFeed) {
-            this.currentFeed = null;
-        } else {
-            this.currentFeed = feedUrl;
-        }
-
-        document.querySelectorAll('.feed-item').forEach(item => {
-            item.classList.toggle('active', 
-                (feedUrl === 'all' && !this.currentFeed) || 
-                (item.dataset.feed === this.currentFeed));
-        });
-
-        this.renderArticles();
-    }
-
-    changeViewMode(viewMode) {
-        this.currentView = viewMode;
-        
-        // Mettre à jour les classes actives
-        document.querySelectorAll('.segment').forEach(button => {
-            button.classList.toggle('active', button.dataset.view === viewMode);
-        });
-        
-        // Mettre à jour la vue
-        const container = document.getElementById('articlesContainer');
-        container.className = `articles-container ${viewMode}-view`;
-        
-        // Ajouter une animation de transition
-        container.style.animation = 'none';
-        container.offsetHeight; // Force reflow
-        container.style.animation = null;
-        
-        this.renderArticles();
-    }
 }
 
-// Initialiser l'application
+// Initialisation de l'application
 document.addEventListener('DOMContentLoaded', () => {
-    new RSSReader();
-}); 
+    console.log('DOM loaded, initializing app');
+    window.rssReader = new RSSReader();
+});

@@ -7,61 +7,62 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar gauche -->
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h2>Feeds</h2>
-                <button id="addFeedBtn">+</button>
+        <div class="sticky-header">
+            <div class="search-section">
+                <input type="search" class="search-input" placeholder="Rechercher dans les articles">
             </div>
-            
-            <!-- Liste des flux -->
-            <div class="feeds-list">
-                <div class="feed-category">
-                    <h3>Newsfeed</h3>
-                    <div id="feedsList"></div>
+
+            <div class="controls-section">
+                <!-- Boutons de gestion des flux -->
+                <div class="feed-controls">
+                    <button class="feed-button add-feed" title="Ajouter un flux">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="feed-button manage-feeds" title="Gérer les flux">
+                        <i class="fas fa-cog"></i>
+                    </button>
                 </div>
-            </div>
-            
-            <!-- Boutons du bas -->
-            <div class="sidebar-footer">
-                <button id="settingsBtn">Settings</button>
+
+                <!-- Boutons de vue -->
+                <div class="view-controls">
+                    <button class="view-button active" data-view="grid" title="Vue grille">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="view-button" data-view="list" title="Vue liste">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <button class="view-button" data-view="magazine" title="Vue magazine">
+                        <i class="fas fa-newspaper"></i>
+                    </button>
+                    <button class="view-button" data-view="timeline" title="Vue chronologique">
+                        <i class="fas fa-clock"></i>
+                    </button>
+                    <button class="view-button" data-view="masonry" title="Vue mosaïque">
+                        <i class="fas fa-table-cells"></i>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Contenu principal -->
-        <div class="main-content">
-            <div class="content-header">
-                <h1>Newsfeed</h1>
-                <div class="toolbar">
-                    <div class="search-bar">
-                        <input type="text" placeholder="Search in articles">
-                    </div>
-                    <div class="view-controls">
-                        <div class="segmented-control">
-                            <button class="segment active" data-view="grid" title="Vue grille">
-                                <i class="fas fa-table-cells"></i>
-                            </button>
-                            <button class="segment" data-view="magazine" title="Vue magazine">
-                                <i class="fas fa-newspaper"></i>
-                            </button>
-                            <button class="segment" data-view="timeline" title="Vue chronologique">
-                                <i class="fas fa-timeline"></i>
-                            </button>
-                            <button class="segment" data-view="cards" title="Vue cartes">
-                                <i class="fas fa-clone"></i>
-                            </button>
-                            <button class="segment" data-view="masonry" title="Vue mosaïque">
-                                <i class="fas fa-table-cells-large"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Grille d'articles -->
-            <div class="articles-grid" id="articlesContainer">
-                <!-- Les articles seront injectés ici -->
-            </div>
+        <div class="content-container">
+            <!-- Les articles seront injectés ici -->
+        </div>
+    </div>
+    <div class="side-panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Gérer les flux RSS</h2>
+            <button class="close-panel">&times;</button>
+        </div>
+
+        <div class="add-feed-section">
+            <form class="add-feed-form">
+                <input type="url" class="add-feed-input" placeholder="URL du flux RSS" required>
+                <button type="submit" class="add-feed-button">Ajouter</button>
+            </form>
+        </div>
+
+        <div class="feeds-list">
+            <!-- Les flux seront injectés ici -->
         </div>
     </div>
     <script src="app.js"></script>

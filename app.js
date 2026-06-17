@@ -157,13 +157,37 @@ class RSSReader {
         this.renderArticles();
     }
 
-    renderArticles(articles = this.articles) {
+    renderArticles() {
         const container = document.querySelector('.content-container');
         if (!container) return;
 
         container.className = `content-container ${this.currentView}`;
-        container.innerHTML = articles.map(article => this.articleTemplate(article)).join('');
+        container.innerHTML = this.articles.map(article => this.articleTemplate(article)).join('');
+
+        // Ajoutez un gestionnaire d'événements pour chaque article
+        container.querySelectorAll('.article-card').forEach(card => {
+            card.addEventListener('click', () => {
+                this.openPreviewModal(card);
+            });
+        });
     }
+
+    openPreviewModal(card) {
+        const title = card.querySelector('.article-title').innerText;
+        const description = card.querySelector('.article-description').innerText;
+        const link = card.querySelector('a').href;
+
+        document.querySelector('.preview-title').innerText = title;
+        document.querySelector('.preview-description').innerText = description;
+        document.querySelector('.preview-link').href = link;
+
+        document.querySelector('.preview-modal').style.display = 'flex';
+    }
+
+    // Gestionnaire pour fermer le popup
+    document.querySelector('.close-preview-modal').addEventListener('click', () => {
+        document.querySelector('.preview-modal').style.display = 'none';
+    });
 
     renderFeedsList() {
         const feedsList = document.querySelector('.feeds-list');

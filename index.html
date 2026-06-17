@@ -62,6 +62,47 @@
         <div class="feeds-list">
             <!-- Les flux seront injectés ici -->
         </div>
+
+        <!-- Formulaire d'édition -->
+        <div class="edit-feed-modal" style="display: none;">
+            <div class="edit-feed-content">
+                <div class="edit-feed-header">
+                    <h2>Éditer le Flux RSS</h2>
+                    <button class="close-edit-modal">&times;</button>
+                </div>
+                <form class="edit-feed-form">
+                    <div class="form-group">
+                        <label for="edit-feed-name">Nom du Flux</label>
+                        <input type="text" id="edit-feed-name" class="edit-feed-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-feed-url">URL du Flux</label>
+                        <input type="url" id="edit-feed-url" class="edit-feed-url" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-feed-tags">Tags</label>
+                        <input type="text" id="edit-feed-tags" class="edit-feed-tags">
+                    </div>
+                    <div class="edit-feed-actions">
+                        <button type="button" class="cancel-edit">Annuler</button>
+                        <button type="submit" class="save-edit">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Popup de prévisualisation -->
+    <div class="preview-modal" style="display: none;">
+        <div class="preview-content">
+            <div class="preview-header">
+                <h2 class="preview-title"></h2>
+                <button class="close-preview-modal">&times;</button>
+            </div>
+            <div class="preview-body">
+                <p class="preview-description"></p>
+                <a href="#" class="preview-link" target="_blank">Lire l'article complet</a>
+            </div>
+        </div>
     </div>
     <script src="app.js"></script>
 </body>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Inbox</title>
+    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <div class="popup-header">
+            <div class="logo">
+                <i class="fas fa-inbox"></i>
+                <span>Unified Inbox</span>
+            </div>
+            <button class="close-btn" id="closeBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-icon rss">
+                    <i class="fas fa-rss"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-value" id="rssCount">0</span>
+                    <span class="stat-label">RSS</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon gmail">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-value" id="gmailCount">0</span>
+                    <span class="stat-label">Gmail</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon unread">
+                    <i class="fas fa-circle"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-value" id="unreadCount">0</span>
+                    <span class="stat-label">Non lus</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="action-card" id="openNewTab">
+                <div class="action-icon">
+                    <i class="fas fa-external-link-alt"></i>
+                </div>
+                <div class="action-text">
+                    <span class="action-title">Ouvrir</span>
+                    <span class="action-subtitle">Voir tous les messages</span>
+                </div>
+            </button>
+            <button class="action-card" id="refreshAll">
+                <div class="action-icon">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+                <div class="action-text">
+                    <span class="action-title">Actualiser</span>
+                    <span class="action-subtitle">Mettre à jour les flux</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Recent Items Preview -->
+        <div class="recent-section">
+            <h3 class="section-title">Récent</h3>
+            <div class="recent-items" id="recentItems">
+                <!-- Items will be injected here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="popup-footer">
+            <button class="footer-btn" id="settingsBtn">
+                <i class="fas fa-cog"></i>
+                <span>Paramètres</span>
+            </button>
+            <button class="footer-btn" id="addFeedBtn">
+                <i class="fas fa-plus"></i>
+                <span>Ajouter flux</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

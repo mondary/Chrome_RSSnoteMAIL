@@ -2,108 +2,253 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Inbox</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-container">
-        <div class="sticky-header">
-            <div class="search-section">
-                <input type="search" class="search-input" placeholder="Rechercher dans les articles">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-inbox"></i>
+                    <span>Unified Inbox</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
             </div>
 
-            <div class="controls-section">
-                <!-- Boutons de gestion des flux -->
-                <div class="feed-controls">
-                    <button class="feed-button add-feed" title="Ajouter un flux">
-                        <i class="fas fa-plus"></i>
+            <div class="sidebar-content">
+                <!-- Source Filters -->
+                <div class="sidebar-section">
+                    <h3 class="section-title">Sources</h3>
+                    <div class="nav-items">
+                        <button class="nav-item active" data-filter="all">
+                            <i class="fas fa-globe"></i>
+                            <span>Tout</span>
+                            <span class="count" id="totalCount">0</span>
+                        </button>
+                        <button class="nav-item" data-filter="rss">
+                            <i class="fas fa-rss"></i>
+                            <span>RSS</span>
+                            <span class="count" id="rssCount">0</span>
+                        </button>
+                        <button class="nav-item gmail-auth" data-filter="gmail">
+                            <i class="fas fa-envelope"></i>
+                            <span>Gmail</span>
+                            <span class="count" id="gmailCount">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Filters -->
+                <div class="sidebar-section">
+                    <h3 class="section-title">Filtres</h3>
+                    <div class="nav-items">
+                        <button class="nav-item" data-filter="unread">
+                            <i class="fas fa-circle"></i>
+                            <span>Non lus</span>
+                            <span class="count" id="unreadCount">0</span>
+                        </button>
+                        <button class="nav-item" data-filter="starred">
+                            <i class="fas fa-star"></i>
+                            <span>Favoris</span>
+                            <span class="count" id="starredCount">0</span>
+                        </button>
+                        <button class="nav-item" data-filter="today">
+                            <i class="fas fa-clock"></i>
+                            <span>Aujourd'hui</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RSS Feeds -->
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Flux RSS</h3>
+                        <button class="add-feed-btn" id="addFeedBtn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="nav-items" id="feedsList">
+                        <!-- Feeds will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gmail Auth Section -->
+            <div class="sidebar-footer">
+                <button class="gmail-auth-btn" id="gmailAuthBtn">
+                    <i class="fab fa-google"></i>
+                    <span>Connecter Gmail</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Rechercher dans RSS et Gmail..." id="searchInput">
+                </div>
+
+                <div class="header-actions">
+                    <button class="action-btn" id="refreshBtn" title="Actualiser">
+                        <i class="fas fa-sync-alt"></i>
                     </button>
-                    <button class="feed-button manage-feeds" title="Gérer les flux">
+                    <button class="action-btn" id="viewToggle" title="Changer de vue">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="action-btn" id="settingsBtn" title="Paramètres">
                         <i class="fas fa-cog"></i>
                     </button>
                 </div>
+            </header>
 
-                <!-- Boutons de vue -->
-                <div class="view-controls">
-                    <button class="view-button active" data-view="grid" title="Vue grille">
-                        <i class="fas fa-th-large"></i>
+            <!-- Content Area -->
+            <div class="content-area" id="contentArea">
+                <!-- Items will be injected here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h2>Bienvenue dans Unified Inbox</h2>
+                <p>Commencez par ajouter des flux RSS ou connecter votre Gmail</p>
+                <div class="empty-actions">
+                    <button class="btn-primary" id="addFirstFeed">
+                        <i class="fas fa-plus"></i>
+                        Ajouter un flux RSS
                     </button>
-                    <button class="view-button" data-view="list" title="Vue liste">
-                        <i class="fas fa-list"></i>
-                    </button>
-                    <button class="view-button" data-view="magazine" title="Vue magazine">
-                        <i class="fas fa-newspaper"></i>
-                    </button>
-                    <button class="view-button" data-view="timeline" title="Vue chronologique">
-                        <i class="fas fa-clock"></i>
-                    </button>
-                    <button class="view-button" data-view="masonry" title="Vue mosaïque">
-                        <i class="fas fa-table-cells"></i>
+                    <button class="btn-secondary gmail-auth-btn" id="connectGmail">
+                        <i class="fab fa-google"></i>
+                        Connecter Gmail
                     </button>
                 </div>
             </div>
-        </div>
-
-        <div class="content-container">
-            <!-- Les articles seront injectés ici -->
-        </div>
+        </main>
     </div>
-    <div class="side-panel">
-        <div class="panel-header">
-            <h2>Gérer les flux RSS</h2>
-            <button class="close-panel">&times;</button>
-        </div>
-        
-        <form class="add-feed-form">
-            <input type="url" class="add-feed-input" placeholder="URL du flux RSS" required>
-            <button type="submit" class="add-feed-button">Ajouter</button>
-        </form>
-        
-        <div class="feeds-list">
-            <!-- Les flux seront injectés ici -->
-        </div>
 
-        <!-- Formulaire d'édition -->
-        <div class="edit-feed-modal" style="display: none;">
-            <div class="edit-feed-content">
-                <div class="edit-feed-header">
-                    <h2>Éditer le Flux RSS</h2>
-                    <button class="close-edit-modal">&times;</button>
+    <!-- Add Feed Modal -->
+    <div class="modal" id="addFeedModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajouter un flux RSS</h2>
+                <button class="modal-close" id="closeAddFeedModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addFeedForm">
+                <div class="form-group">
+                    <label>URL du flux RSS</label>
+                    <input type="url" placeholder="https://example.com/feed" required>
                 </div>
-                <form class="edit-feed-form">
-                    <div class="form-group">
-                        <label for="edit-feed-name">Nom du Flux</label>
-                        <input type="text" id="edit-feed-name" class="edit-feed-name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-feed-url">URL du Flux</label>
-                        <input type="url" id="edit-feed-url" class="edit-feed-url" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-feed-tags">Tags</label>
-                        <input type="text" id="edit-feed-tags" class="edit-feed-tags">
-                    </div>
-                    <div class="edit-feed-actions">
-                        <button type="button" class="cancel-edit">Annuler</button>
-                        <button type="submit" class="save-edit">Enregistrer</button>
-                    </div>
-                </form>
+                <div class="form-group">
+                    <label>Nom (optionnel)</label>
+                    <input type="text" placeholder="Nom personnalisé">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelAddFeed">Annuler</button>
+                    <button type="submit" class="btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div class="modal detail-modal" id="detailModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <div class="item-meta">
+                    <span class="item-source" id="detailSource">RSS</span>
+                    <span class="item-date" id="detailDate">Il y a 2h</span>
+                </div>
+                <button class="modal-close" id="closeDetailModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h1 class="detail-title" id="detailTitle">Titre de l'article</h1>
+                <div class="detail-content" id="detailContent">
+                    <!-- Content will be injected here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="detailStar">
+                    <i class="far fa-star"></i>
+                    <span>Favori</span>
+                </button>
+                <a href="#" class="btn-primary" id="detailLink" target="_blank">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>Ouvrir</span>
+                </a>
             </div>
         </div>
     </div>
-    <!-- Popup de prévisualisation -->
-    <div class="preview-modal" style="display: none;">
-        <div class="preview-content">
-            <div class="preview-header">
-                <h2 class="preview-title"></h2>
-                <button class="close-preview-modal">&times;</button>
+
+    <!-- Settings Panel -->
+    <div class="side-panel" id="settingsPanel">
+        <div class="side-panel-header">
+            <h2>Paramètres</h2>
+            <button class="side-panel-close" id="closeSettings">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="side-panel-content">
+            <div class="settings-section">
+                <h3>Apparence</h3>
+                <div class="setting-item">
+                    <label>Mode sombre</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>Densité des cartes</label>
+                    <select id="cardDensity">
+                        <option value="comfortable">Confortable</option>
+                        <option value="compact">Compacte</option>
+                    </select>
+                </div>
             </div>
-            <div class="preview-body">
-                <p class="preview-description"></p>
-                <a href="#" class="preview-link" target="_blank">Lire l'article complet</a>
+            <div class="settings-section">
+                <h3>Synchronisation</h3>
+                <div class="setting-item">
+                    <label>Actualisation automatique</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoRefresh" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label>Fréquence</label>
+                    <select id="refreshFrequency">
+                        <option value="5">5 minutes</option>
+                        <option value="15" selected>15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 heure</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h3>Données</h3>
+                <button class="btn-danger" id="clearData">
+                    <i class="fas fa-trash"></i>
+                    Tout effacer
+                </button>
             </div>
         </div>
     </div>
+
     <script src="app.js"></script>
 </body>
-</html> 
+</html>

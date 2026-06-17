@@ -1,16 +1,27 @@
 {
   "manifest_version": 3,
-  "name": "Mon Lecteur RSS",
-  "version": "1.0",
-  "description": "Lecteur de flux RSS avec interface moderne",
+  "name": "Unified Inbox - RSS & Gmail",
+  "version": "2.0",
+  "description": "Interface unifiée pour flux RSS et Gmail avec design moderne",
   "permissions": [
     "storage",
     "alarms",
-    "background"
+    "background",
+    "identity",
+    "contextMenus",
+    "tabs",
+    "notifications"
   ],
   "host_permissions": [
-    "https://*/*"
+    "https://*/*",
+    "https://www.googleapis.com/*"
   ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID_HERE",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.readonly"
+    ]
+  },
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
@@ -22,5 +33,12 @@
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   }
 }

@@ -1,0 +1,85 @@
+/* Modal d'édition */
+.edit-feed-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+}
+
+.edit-feed-content {
+    background: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    padding: 24px;
+}
+
+.edit-feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close-edit-modal {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #5b5b66;
+}
+
+.edit-feed-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #0c0c0d;
+}
+
+.form-group input {
+    padding: 8px 12px;
+    border: 1px solid #ededf0;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.edit-feed-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.edit-feed-actions button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cancel-edit {
+    background: none;
+    border: 1px solid #ededf0;
+}
+
+.save-edit {
+    background: #0060df;
+    color: white;
+    border: none;
+}

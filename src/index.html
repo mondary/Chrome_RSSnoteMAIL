@@ -9,6 +9,9 @@
     <div class="app-container">
         <div class="sticky-header">
             <div class="search-section">
+                <button class="drawer-toggle feed-button" title="Menu flux">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <input type="search" class="search-input" placeholder="Rechercher dans les articles">
             </div>
 
@@ -31,16 +34,30 @@
                     <button class="view-button" data-view="list" title="Vue liste">
                         <i class="fas fa-list"></i>
                     </button>
-                    <button class="view-button" data-view="magazine" title="Vue magazine">
+                    <button class="view-button" data-view="magazine" title="Vue bento">
                         <i class="fas fa-newspaper"></i>
                     </button>
-                    <button class="view-button" data-view="timeline" title="Vue chronologique">
-                        <i class="fas fa-clock"></i>
-                    </button>
-                    <button class="view-button" data-view="masonry" title="Vue mosaïque">
-                        <i class="fas fa-table-cells"></i>
+                    <button class="view-button" data-view="fullscreen" title="Diaporama">
+                        <i class="fas fa-expand"></i>
                     </button>
                 </div>
+            </div>
+        </div>
+        
+        <div class="drawer-overlay"></div>
+        
+        <div class="drawer">
+            <div class="drawer-header">
+                <h2>Flux RSS</h2>
+                <button class="drawer-close">&times;</button>
+            </div>
+            <div class="drawer-content">
+                <div class="drawer-feed-item active" data-feed="all">
+                    <i class="fas fa-globe" style="width: 20px; text-align: center; color: #5b5b66;"></i>
+                    <span class="drawer-feed-title">Tous les flux</span>
+                    <span class="drawer-feed-count" id="all-articles-count">0</span>
+                </div>
+                <div id="drawer-feeds-list"></div>
             </div>
         </div>
 
